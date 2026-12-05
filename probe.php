@@ -8,13 +8,27 @@ if(!empty($envFile)) foreach(@file($envFile,FILE_IGNORE_NEW_LINES|FILE_SKIP_EMPT
   $env[$k]=$v;
 }
 $pdo=new PDO("mysql:host=".($env['database.default.hostname']??'localhost').";dbname=".($env['database.default.database']??'').";charset=utf8mb4",
-  $env['database.default.username']??'', $env['database.default.password']??'', [PDO::ATTR_TIMEOUT=>10,PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+  $env['database.default.username']??'', $env['database.default.password']??'', [PDO::ATTR_TIMEOUT=>15,PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
 $out=[];
-try{ $cols=[]; foreach($pdo->query("SHOW FULL COLUMNS FROM sg_credits_logs")->fetchAll(PDO::FETCH_ASSOC) as $x) $cols[]=$x['Field'].':'.$x['Type'].':'.$x['Null'].':'.$x['Key'].':'.($x['Extra']?:'-').':'.($x['Default']===null?'NULL':$x['Default']);
-  $out['credits_logs']=$cols;
-  $out['credits_logs_count']=$pdo->query("SELECT COUNT(*) c FROM sg_credits_logs")->fetch(PDO::FETCH_ASSOC)['c'];
-  $out['credits_logs_sample']=$pdo->query("SELECT * FROM sg_credits_logs ORDER BY insITime DESC LIMIT 3")->fetchAll(PDO::FETCH_ASSOC);
-}catch(Throwable $e){$out['credits_logs']='ERR '.$e->getMessage();}
-try{ $out['agents']=$pdo->query("SELECT agent_id,user_id,sub_account_id,agent_name,is_managed,status,used_voice_seconds FROM sg_agents WHERE agent_id IN (18,23,36,38)")->fetchAll(PDO::FETCH_ASSOC);}catch(Throwable $e){$out['agents']='ERR '.$e->getMessage();}
-try{ $out['users_credit']=$pdo->query("SELECT userID,email,credit_point,paid_user FROM sg_users WHERE userID IN (14,16,17)")->fetchAll(PDO::FETCH_ASSOC);}catch(Throwable $e){$out['users_credit']='ERR '.$e->getMessage();}
+// backup
+try{ $pdo->exec("CREATE TABLE IF NOT EXISTS sg_credits_logs_bak_20261205 AS SELECT * FROM sg_credits_logs"); $out['backup']='ok'; }catch(Throwable $e){ $out['backup']='ERR '.$e->getMessage(); }
+// check existing id column
+$has=false; foreach($pdo->query("SHOW COLUMNS FROM sg_credits_logs")->fetchAll(PDO::FETCH_ASSOC) as $c){ if($c['Field']==='id') $has=true; }
+$out['had_id']=$has;
+if(!$has){
+  try{
+    $pdo->exec("ALTER TABLE sg_credits_logs ADD COLUMN id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY FIRST");
+    $out['alter']='ok';
+  }catch(Throwable $e){ $out['alter']='ERR '.$e->getMessage(); }
+}else{ $out['alter']='skipped'; }
+// verify
+try{ $out['cols']=array_map(fn($c)=>$c['Field'].':'.$c['Type'].':'.$c['Key'].':'.$c['Extra'], $pdo->query("SHOW COLUMNS FROM sg_credits_logs")->fetchAll(PDO::FETCH_ASSOC)); }catch(Throwable $e){ $out['cols']='ERR '.$e->getMessage(); }
+// test insert + insertID then rollback
+$pdo->beginTransaction();
+try{
+  $st=$pdo->prepare("INSERT INTO sg_credits_logs (userID, credits, call_type, log, insITime) VALUES (?,?,?,?,?)");
+  $st->execute([14, 0.01, 'voice', 'insertid probe', (string)time()]);
+  $out['test_insert_id']=(int)$pdo->lastInsertId();
+}catch(Throwable $e){ $out['test_insert_id']='ERR '.$e->getMessage(); }
+$pdo->rollBack();
 echo json_encode($out, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
