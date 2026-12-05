@@ -1,7 +1,7 @@
 <?php
 $e=[];foreach(file('/home/u408967787/domains/asksquirrel.tech/.env.persistent',FILE_IGNORE_NEW_LINES|FILE_SKIP_EMPTY_LINES) as $l){$l=trim($l);if($l===''||$l[0]==='#'||strpos($l,'=')===false)continue;[$k,$v]=explode('=',$l,2);$v=trim($v);if(strlen($v)>1&&($v[0]==='"'||$v[0]==="'")&&substr($v,-1)===$v[0])$v=substr($v,1,-1);$e[trim($k)]=$v;}
 $d=new PDO('mysql:host='.($e['database.default.hostname']??'localhost').';dbname='.($e['database.default.database']??'').';charset=utf8mb4',$e['database.default.username']??'',$e['database.default.password']??'',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
-$o=[];$q=['convs'=>'SELECT * FROM sg_conversations ORDER BY id DESC LIMIT 4','act'=>'SELECT * FROM sg_voice_fish_activity ORDER BY occurred_at DESC LIMIT 4','settle'=>'SELECT * FROM sg_voice_fish_settlements ORDER BY id DESC LIMIT 4'];
-foreach($q as $k=>$s){try{$o[$k]=$d->query($s)->fetchAll(PDO::FETCH_ASSOC);}catch(Throwable $x){$o[$k]='ERR '.$x->getMessage();}}
-try{$c=$o['convs'][0]['id']??0;$o['msgs']=$d->query('SELECT * FROM sg_messages WHERE conversation_id='.(int)$c.' ORDER BY id DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);}catch(Throwable $x){$o['msgs']='ERR '.$x->getMessage();}
+$o=[];try{$o['msgs']=$d->query('SELECT role,LEFT(content,400) c,created_at FROM sg_messages WHERE conversation_id=33 ORDER BY created_at')->fetchAll(PDO::FETCH_ASSOC);}catch(Throwable $x){$o['msgs']='ERR '.$x->getMessage();}
+try{$o['agent36']=$d->query('SELECT agent_id,agent_name,agent_type,llm_model,llm_provider,user_id FROM sg_agents WHERE agent_id=36')->fetch(PDO::FETCH_ASSOC);}catch(Throwable $x){$o['agent36']='ERR '.$x->getMessage();}
+try{$o['phones']=$d->query('SELECT * FROM sg_agent_phone_numbers LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);}catch(Throwable $x){$o['phones']='ERR '.$x->getMessage();}
 echo json_encode($o,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
