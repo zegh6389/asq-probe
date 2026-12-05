@@ -11,7 +11,7 @@ if($envFile) foreach(@file($envFile,FILE_IGNORE_NEW_LINES|FILE_SKIP_EMPTY_LINES)
 $pdo=new PDO("mysql:host=".($env['database.default.hostname']??'localhost').";dbname=".($env['database.default.database']??'').";charset=utf8mb4",
   $env['database.default.username']??'', $env['database.default.password']??'', [PDO::ATTR_TIMEOUT=>10,PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
 $out=[];
-$tables=['voice_fish_call_events','voice_fish_bindings','voice_provider_migrations','voice_fish_widget_sessions','voice_fish_activity','voice_fish_routes','conversations'];
+$tables=['sg_voice_fish_call_events','sg_voice_fish_bindings','sg_voice_provider_migrations','sg_voice_fish_widget_sessions','sg_voice_fish_activity','sg_voice_fish_routes','sg_conversations'];
 foreach($tables as $t){
   $cols=[]; $idx=[];
   try{
