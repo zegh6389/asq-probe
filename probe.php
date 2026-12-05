@@ -1,6 +1,4 @@
 <?php
-$e=[];foreach(file('/home/u408967787/domains/asksquirrel.tech/.env.persistent',FILE_IGNORE_NEW_LINES|FILE_SKIP_EMPTY_LINES) as $l){$l=trim($l);if($l===''||$l[0]==='#'||strpos($l,'=')===false)continue;[$k,$v]=explode('=',$l,2);$v=trim($v);if(strlen($v)>1&&($v[0]==='"'||$v[0]==="'")&&substr($v,-1)===$v[0])$v=substr($v,1,-1);$e[trim($k)]=$v;}
-$d=new PDO('mysql:host='.($e['database.default.hostname']??'localhost').';dbname='.($e['database.default.database']??'').';charset=utf8mb4',$e['database.default.username']??'',$e['database.default.password']??'',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
-$o=[];$o['last10']=$d->query('SELECT a.session_id,a.agent_id,g.agent_name,a.occurred_at,a.duration_ms,a.ended_reason,a.channel FROM sg_voice_fish_activity a LEFT JOIN sg_agents g ON g.agent_id=a.agent_id ORDER BY a.occurred_at DESC LIMIT 10')->fetchAll(PDO::FETCH_ASSOC);
-$o['conv']=$d->query('SELECT conversation_id,agent_id,external_session_id,status,message_count,last_message_at FROM sg_conversations WHERE channel="voice" ORDER BY conversation_id DESC LIMIT 6')->fetchAll(PDO::FETCH_ASSOC);
-echo json_encode($o,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
+$it=new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::CHILD_FIRST);
+foreach($it as $f){$f->isDir()?@rmdir($f->getPathname()):@unlink($f->getPathname());}
+echo "cleaned ".date("c");
