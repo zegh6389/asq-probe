@@ -17,9 +17,7 @@ try{
    return ['http'=>$c,'body'=>json_decode((string)$b,true),'raw'=>(string)$b];
  };
  $out=[];
- // 1) archive stray product + price
- $out['arch_price']=$call('POST','prices/price_1UGwDfEa701YYAN3pTMdKCfe',['active'=>0])['http'];
- $out['arch_prod']=$call('POST','products/prod_VHVEYMmhl37dfH',['active'=>0])['http'];
+ // 1) archiving skipped on purpose (shared legacy product may belong to marginz.shop)
  // 2) promo code for coupon
  $list=$call('GET','promotion_codes',['limit'=>100]);
  $has=false; if(is_array($list['body'])) foreach(($list['body']['data']??[]) as $x){ if(strtoupper($x['code'])==='FIRST50') $has=true; }
