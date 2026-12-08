@@ -5,8 +5,9 @@ $TOKEN = 'k7r2q9x4';
 if (PHP_SAPI !== 'cli' && ($_GET['t'] ?? '') !== $TOKEN) { http_response_code(403); exit('no'); }
 
 $base = '/home/u408967787/domains/asksquirrel.tech';
-$src  = "$base/rel67";
+$src  = "$base/public_html/rel67";
 $dst  = "$base/public_html";
+if (!is_dir($src)) $src = "$base/rel67"; // fallback
 $bk   = "$base/_bk_pre67_" . date('Ymd_His');
 
 $dirs = ['app', 'cdn', 'public', 'tools', 'vendor'];
